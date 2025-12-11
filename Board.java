@@ -1,77 +1,174 @@
-import java.util.Arrays;
-
+/**
+ * Classe Board - Gère la grille du Puissance 4
+ * Responsabilité : stocker la grille et vérifier les règles du jeu
+ */
 public class Board {
-    public static final int ROWS = 6;
-    public static final int COLS = 7;
-    public static final int EMPTY = 0;
 
-    private int[][] grid;
-    
+    // === CONSTANTES ===
+    public static final int LIGNES = 6;
+    public static final int COLONNES = 7;
+    public static final int VIDE = 0;
+
+    // === ATTRIBUT ===
+    private int[][] grille;
+
+    // === CONSTRUCTEUR ===
     public Board() {
-        grid = new int[ROWS][COLS];
-        for (int[] row : grid) Arrays.fill(row, EMPTY);
+        grille = new int[LIGNES][COLONNES];
+        // La grille est automatiquement remplie de 0 (VIDE)
     }
 
-    public int[][] getGrid() { return grid; }
+    // === GETTERS ===
+    public int[][] getGrille() {
+        return grille;
+    }
 
-    // Place un jeton. Retourne true si réussi.
-    public boolean dropToken(int col, int playerToken) {
-        if (col < 0 || col >= COLS || grid[0][col] != EMPTY) return false;
-        for (int r = ROWS - 1; r >= 0; r--) {
-            if (grid[r][col] == EMPTY) {
-                grid[r][col] = playerToken;
+    // === MÉTHODES PRINCIPALES ===
+
+    /**
+     * Place un jeton dans une colonne (le jeton tombe en bas)
+     * @param colonne Numéro de colonne (0 à 6)
+     * @param jeton   Numéro du joueur (1 ou 2)
+     * @return true si le coup a réussi, false sinon
+     */
+    public boolean placerJeton(int colonne, int jeton) {
+        // Vérifier si la colonne est valide
+        if (!colonneValide(colonne)) {
+            return false;
+        }
+
+        // Trouver la première case vide en partant du bas
+        for (int ligne = LIGNES - 1; ligne >= 0; ligne--) {
+            if (grille[ligne][colonne] == VIDE) {
+                grille[ligne][colonne] = jeton;
                 return true;
             }
         }
+
         return false;
     }
 
-    // RETIRE le dernier jeton d'une colonne (Pour le UNDO)
-    public void removeToken(int col) {
-        if (col < 0 || col >= COLS) return;
-        for (int r = 0; r < ROWS; r++) {
-            if (grid[r][col] != EMPTY) {
-                grid[r][col] = EMPTY;
+    /**
+     * Retire le jeton du haut d'une colonne (pour annuler un coup)
+     * @param colonne Numéro de colonne
+     */
+    public void retirerJeton(int colonne) {
+        if (colonne < 0 || colonne >= COLONNES) {
+            return;
+        }
+
+        // Trouver le premier jeton en partant du haut
+        for (int ligne = 0; ligne < LIGNES; ligne++) {
+            if (grille[ligne][colonne] != VIDE) {
+                grille[ligne][colonne] = VIDE;
                 return;
             }
         }
     }
 
-    public boolean isFull() {
-        for (int c = 0; c < COLS; c++) if (grid[0][c] == EMPTY) return false;
+    /**
+     * Vérifie si une colonne peut recevoir un jeton
+     */
+    public boolean colonneValide(int colonne) {
+        // Colonne dans les limites ET case du haut vide
+        return colonne >= 0 && colonne < COLONNES && grille[0][colonne] == VIDE;
+    }
+
+    /**
+     * Vérifie si la grille est pleine (match nul)
+     */
+    public boolean estPleine() {
+        for (int c = 0; c < COLONNES; c++) {
+            if (grille[0][c] == VIDE) {
+                return false;
+            }
+        }
         return true;
     }
 
-    // Vérifie la victoire (Algorithme complet)
-    public boolean checkWin(int playerToken) {
-        // Horizontal
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS - 3; c++) {
-                if (grid[r][c] == playerToken && grid[r][c+1] == playerToken &&
-                    grid[r][c+2] == playerToken && grid[r][c+3] == playerToken) return true;
-            }
-        }
-        // Vertical
-        for (int r = 0; r < ROWS - 3; r++) {
-            for (int c = 0; c < COLS; c++) {
-                if (grid[r][c] == playerToken && grid[r+1][c] == playerToken &&
-                    grid[r+2][c] == playerToken && grid[r+3][c] == playerToken) return true;
-            }
-        }
-        // Diagonale Ascendante (/)
-        for (int r = 3; r < ROWS; r++) {
-            for (int c = 0; c < COLS - 3; c++) {
-                if (grid[r][c] == playerToken && grid[r-1][c+1] == playerToken &&
-                    grid[r-2][c+2] == playerToken && grid[r-3][c+3] == playerToken) return true;
-            }
-        }
-        // Diagonale Descendante (\)
-        for (int r = 3; r < ROWS; r++) {
-            for (int c = 3; c < COLS; c++) {
-                if (grid[r][c] == playerToken && grid[r-1][c-1] == playerToken &&
-                    grid[r-2][c-2] == playerToken && grid[r-3][c-3] == playerToken) return true;
+    /**
+     * Vérifie si un joueur a gagné (4 jetons alignés)
+     * @param jeton Numéro du joueur à vérifier
+     */
+    public boolean verifierVictoire(int jeton) {
+        return verifierHorizontal(jeton)
+            || verifierVertical(jeton)
+            || verifierDiagonaleMontante(jeton)
+            || verifierDiagonaleDescendante(jeton);
+    }
+
+    // === MÉTHODES PRIVÉES (vérification victoire) ===
+
+    /**
+     * Vérifie les alignements horizontaux (—)
+     */
+    private boolean verifierHorizontal(int jeton) {
+        for (int ligne = 0; ligne < LIGNES; ligne++) {
+            for (int col = 0; col < COLONNES - 3; col++) {
+                if (quatreAlignes(ligne, col, 0, 1, jeton)) {
+                    return true;
+                }
             }
         }
         return false;
+    }
+
+    /**
+     * Vérifie les alignements verticaux (|)
+     */
+    private boolean verifierVertical(int jeton) {
+        for (int ligne = 0; ligne < LIGNES - 3; ligne++) {
+            for (int col = 0; col < COLONNES; col++) {
+                if (quatreAlignes(ligne, col, 1, 0, jeton)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie les diagonales montantes (/)
+     */
+    private boolean verifierDiagonaleMontante(int jeton) {
+        for (int ligne = 3; ligne < LIGNES; ligne++) {
+            for (int col = 0; col < COLONNES - 3; col++) {
+                if (quatreAlignes(ligne, col, -1, 1, jeton)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie les diagonales descendantes (\)
+     */
+    private boolean verifierDiagonaleDescendante(int jeton) {
+        for (int ligne = 0; ligne < LIGNES - 3; ligne++) {
+            for (int col = 0; col < COLONNES - 3; col++) {
+                if (quatreAlignes(ligne, col, 1, 1, jeton)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie si 4 cases consécutives contiennent le même jeton
+     * @param ligne     Ligne de départ
+     * @param col       Colonne de départ
+     * @param deltaLigne Direction verticale (-1, 0 ou 1)
+     * @param deltaCol   Direction horizontale (-1, 0 ou 1)
+     * @param jeton     Jeton à chercher
+     */
+    private boolean quatreAlignes(int ligne, int col, int deltaLigne, int deltaCol, int jeton) {
+        for (int i = 0; i < 4; i++) {
+            if (grille[ligne + i * deltaLigne][col + i * deltaCol] != jeton) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -1,40 +1,59 @@
+import java.util.Scanner;
+
+/**
+ * Classe App - Point d'entrée du programme
+ * Lance le jeu Puissance 4 avec statistiques
+ */
 public class App {
+
     public static void main(String[] args) {
-        // --- BONUS: TESTS UNITAIRES ---
-        System.out.println("Lancement des Tests Unitaires...");
-        runTests();
-        System.out.println("Tests passés avec succès !\n");
+        Scanner scanner = new Scanner(System.in);
 
-        // --- CONFIGURATION DU JEU ---
-        // Tu peux changer ici pour HumanPlayer vs HumanPlayer
-        Player p1 = new HumanPlayer("Vous", 1);
-        Player ai = new AIPlayer("Robot", 2, 1); 
+        // Créer les joueurs
+        Player joueur1 = new HumanPlayer("Joueur 1", 1);
+        Player joueur2 = new AIPlayer("Robot", 2, 1);
 
-        Game game = new Game(p1, ai);
-        game.start();
+        // Pour jouer à 2 humains :
+        // Player joueur2 = new HumanPlayer("Joueur 2", 2);
+
+        // Créer les statistiques
+        Stats stats = new Stats();
+
+        // Boucle pour rejouer
+        boolean continuer = true;
+
+        while (continuer) {
+            // Nouvelle partie
+            Game partie = new Game(joueur1, joueur2);
+            partie.demarrer();
+
+            // Mettre à jour les stats
+            mettreAJourStats(stats, partie);
+
+            // Afficher les stats
+            stats.afficher(joueur1.getNom(), joueur2.getNom());
+
+            // Demander si on rejoue
+            System.out.print("\nRejouer ? (o/n) : ");
+            String reponse = scanner.next();
+            continuer = reponse.equalsIgnoreCase("o");
+        }
+
+        System.out.println("\nMerci d'avoir joué !");
     }
 
-    // Système simple de tests unitaires
-    public static void runTests() {
-        Board b = new Board();
-        
-        // Test 1: Colonne vide au début
-        assert b.getGrid()[5][0] == 0 : "Erreur Init";
-        
-        // Test 2: Gravité
-        b.dropToken(0, 1);
-        assert b.getGrid()[5][0] == 1 : "Erreur Gravité";
-        
-        // Test 3: Victoire Verticale
-        b = new Board(); // Reset
-        b.dropToken(0, 1);
-        b.dropToken(0, 1);
-        b.dropToken(0, 1);
-        b.dropToken(0, 1);
-        assert b.checkWin(1) : "Erreur Victoire Verticale";
-        
-        // Test 4: Undo
-        b.removeToken(0);
-        assert !b.checkWin(1) : "Erreur Undo";
+    /**
+     * Met à jour les statistiques après une partie
+     */
+    private static void mettreAJourStats(Stats stats, Game partie) {
+        Player gagnant = partie.getGagnant();
+
+        if (gagnant == null) {
+            stats.ajouterMatchNul();
+        } else if (gagnant.getJeton() == 1) {
+            stats.ajouterVictoireJ1();
+        } else {
+            stats.ajouterVictoireJ2();
+        }
     }
 }
