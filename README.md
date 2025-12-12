@@ -56,6 +56,10 @@ Une IA "intelligente mais accessible" a été implémentée avec une stratégie 
 
     Utilisation des codes couleurs pour différencier les joueurs (Rouge/Jaune) et rendre la grille lisible.
 
+6. Temps de réflexion de l'IA (1000ms) [Bonus]
+
+    Mise en place d'un temps de réflexion de l'IA avant quelle ne pose son jeton pour éviter de frustrer l'humain. Temps mis : 1000 ms (1 seconde).
+
 🛠 Choix Techniques
 
     Architecture : Le projet suit une logique modulaire.
@@ -72,7 +76,14 @@ Une IA "intelligente mais accessible" a été implémentée avec une stratégie 
 
 ▶️ Comment lancer le jeu
 
-    Compiler les fichiers :
+
+En entrant la commande :
+Bash
+
+java App.java
+
+
+    Ou Compiler les fichiers :
     Bash
 
 javac *.java
@@ -84,8 +95,3 @@ java App
 
 Suivre les instructions à l'écran.
 
-
-Ou simplement en entrant la commande :
-Bash
-
-java App.java
